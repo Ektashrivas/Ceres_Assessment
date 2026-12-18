@@ -1,0 +1,6 @@
+@FloodDamageApi_HostAddress = http://localhost:5249
+
+GET {{FloodDamageApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

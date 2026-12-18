@@ -1,0 +1,129 @@
+<div class="detail-container" *ngIf="!loading">
+  <div class="header">
+    <button (click)="goBack()" class="btn btn-back">← Back to List</button>
+    <h1>Farm Assessment Details</h1>
+  </div>
+  
+  <div class="detail-card" *ngIf="assessment">
+    <!-- Farm Header -->
+    <div class="card-header">
+      <h2>{{ assessment.farmName }}</h2>
+      <span class="condition-badge" [class]="assessment.condition.toLowerCase()">
+        {{ assessment.condition }}
+      </span>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="card-content">
+      
+      <!-- Location Section -->
+      <section class="detail-section">
+        <h3>📍 Location</h3>
+        <div class="detail-row">
+          <div class="detail-item">
+            <label>Address</label>
+            <p>{{ assessment.address }}</p>
+          </div>
+        </div>
+        
+        <div class="detail-row">
+          <div class="detail-item">
+            <label>Latitude</label>
+            <p>{{ assessment.latitude | number: '1.4-4' }}</p>
+          </div>
+          <div class="detail-item">
+            <label>Longitude</label>
+            <p>{{ assessment.longitude | number: '1.4-4' }}</p>
+          </div>
+        </div>
+      </section>
+      
+      <!-- Farm Condition Section -->
+      <section class="detail-section">
+        <h3>🏘️ Farm Condition</h3>
+        <div class="detail-row">
+          <div class="detail-item">
+            <label>Overall Condition</label>
+            <p class="condition-text" [class]="assessment.condition.toLowerCase()">
+              {{ assessment.condition }}
+            </p>
+          </div>
+        </div>
+      </section>
+      
+      <!-- Chicken Details Section -->
+      <section class="detail-section">
+        <h3>🐔 Chicken Details</h3>
+        <div class="detail-row">
+          <div class="detail-item">
+            <label>Total Chickens</label>
+            <p class="number">{{ assessment.totalChickens }}</p>
+          </div>
+          
+          <div class="detail-item" *ngIf="assessment.chickensLost && assessment.chickensLost > 0">
+            <label>Chickens Lost</label>
+            <p class="number danger">{{ assessment.chickensLost }}</p>
+          </div>
+          
+          <div class="detail-item" *ngIf="assessment.chickensLost && assessment.chickensLost > 0">
+            <label>Loss Percentage</label>
+            <p class="number">
+              {{ ((assessment.chickensLost / assessment.totalChickens) * 100) | number: '1.1-1' }}%
+            </p>
+          </div>
+        </div>
+      </section>
+      
+      <!-- Assessment Details Section -->
+      <section class="detail-section">
+        <h3>📋 Assessment Details</h3>
+        <div class="detail-row">
+          <div class="detail-item">
+            <label>Assessment Date</label>
+            <p>{{ assessment.assessmentDate | date: 'medium' }}</p>
+          </div>
+          
+          <div class="detail-item">
+            <label>Sync Status</label>
+            <p class="success">✓ Synced to Server</p>
+          </div>
+        </div>
+        
+        <div class="detail-row" *ngIf="assessment.notes">
+          <div class="detail-item full-width">
+            <label>Notes</label>
+            <p class="notes">{{ assessment.notes }}</p>
+          </div>
+        </div>
+      </section>
+      
+      <!-- Photos Section -->
+      <section class="detail-section" *ngIf="assessment.photoUrls && assessment.photoUrls.length > 0">
+        <h3>📸 Photos ({{ assessment.photoUrls.length }})</h3>
+        <div class="photos-gallery">
+          <div class="photo-item" *ngFor="let photo of assessment.photoUrls">
+            <img [src]="photo" alt="Assessment photo" class="photo">
+          </div>
+        </div>
+      </section>
+      
+    </div>
+    
+    <!-- Actions -->
+    <div class="card-actions">
+      <button (click)="editAssessment()" class="btn btn-secondary">✏️ Edit</button>
+      <button (click)="deleteAssessment()" class="btn btn-danger">🗑️ Delete</button>
+      <button (click)="goBack()" class="btn btn-primary">← Back to List</button>
+    </div>
+  </div>
+  
+  <!-- Not Found -->
+  <div class="empty-state" *ngIf="!assessment">
+    <p>Assessment not found</p>
+    <button (click)="goBack()" class="btn btn-primary">Back to List</button>
+  </div>
+</div>
+
+<div class="loading" *ngIf="loading">
+  <p>Loading assessment...</p>
+</div>

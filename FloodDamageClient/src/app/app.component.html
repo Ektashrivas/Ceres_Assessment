@@ -1,0 +1,29 @@
+<div class="app-container">
+  <!-- Navbar with Logout (only show when authenticated) -->
+  <nav class="navbar" *ngIf="isAuthenticated$ | async as isAuth">
+    <div class="nav-container">
+      <div class="nav-brand" (click)="goToDashboard()">
+        <h1>🌾 Flood Damage Assessment</h1>
+      </div>
+
+      <div class="nav-right">
+        <div class="user-info" *ngIf="currentUser$ | async as user">
+          <span class="user-name">👤 {{ user.username }}</span>
+          <span class="user-role">{{ user.role }}</span>
+        </div>
+
+        <button (click)="logout()" class="btn btn-logout">
+          Logout
+        </button>
+      </div>
+    </div>
+  </nav>
+  
+  <main class="main-content">
+    <router-outlet></router-outlet>
+  </main>
+  
+  <footer class="footer">
+    <p>&copy; 2024 Madison County Flood Assessment System. All rights reserved.</p>
+  </footer>
+</div>

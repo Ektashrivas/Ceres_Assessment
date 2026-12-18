@@ -1,0 +1,183 @@
+<div class="form-container">
+  <h1>{{ pageTitle }}</h1>
+  
+  <form [formGroup]="form" (ngSubmit)="submitForm()">
+    <!-- Farm Name -->
+    <div class="form-group">
+      <label for="farmName">Farm Name <span class="required">*</span></label>
+      <input 
+        type="text" 
+        id="farmName" 
+        formControlName="farmName" 
+        placeholder="Enter farm name"
+        class="form-control">
+      <span class="error" *ngIf="form.get('farmName')?.invalid && form.get('farmName')?.touched">
+        Farm name is required (minimum 2 characters)
+      </span>
+    </div>
+    
+    <!-- Address -->
+    <div class="form-group">
+      <label for="address">Address <span class="required">*</span></label>
+      <textarea 
+        id="address" 
+        formControlName="address" 
+        placeholder="Enter full address (e.g., 123 Farm Road, Madison County, NC)"
+        class="form-control"
+        rows="2"></textarea>
+      <span class="error" *ngIf="form.get('address')?.hasError('required') && form.get('address')?.touched">
+        Address is required
+      </span>
+      <span class="error" *ngIf="form.get('address')?.hasError('minlength') && form.get('address')?.touched">
+        Address must be at least 5 characters
+      </span>
+      <span class="error" *ngIf="form.get('address')?.hasError('invalidCharacters') && form.get('address')?.touched">
+        Address can only contain letters, numbers, spaces, commas, periods, and hyphens
+      </span>
+    </div>
+    
+    <!-- Location Section -->
+    <div class="form-section">
+      <h3>Location</h3>
+      
+      <button 
+        type="button" 
+        (click)="getCurrentLocation()"
+        [disabled]="gettingLocation"
+        class="btn btn-secondary">
+        {{ gettingLocation ? 'Getting Location...' : 'Get Current Location' }}
+      </button>
+      <p class="success" *ngIf="locationObtained">✓ Location obtained</p>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label for="latitude">Latitude <span class="required">*</span></label>
+          <input 
+            type="number" 
+            id="latitude" 
+            formControlName="latitude" 
+            placeholder="e.g., 35.7796"
+            step="0.0001"
+            class="form-control">
+          <span class="error" *ngIf="form.get('latitude')?.invalid && form.get('latitude')?.touched">
+            Valid latitude required (-90 to 90)
+          </span>
+        </div>
+        
+        <div class="form-group">
+          <label for="longitude">Longitude <span class="required">*</span></label>
+          <input 
+            type="number" 
+            id="longitude" 
+            formControlName="longitude" 
+            placeholder="e.g., -78.6382"
+            step="0.0001"
+            class="form-control">
+          <span class="error" *ngIf="form.get('longitude')?.invalid && form.get('longitude')?.touched">
+            Valid longitude required (-180 to 180)
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Farm Condition -->
+    <div class="form-group">
+      <label for="condition">Farm Condition <span class="required">*</span></label>
+      <select 
+        id="condition" 
+        formControlName="condition"
+        class="form-control">
+        <option *ngFor="let cond of conditions" [value]="cond">{{ cond }}</option>
+      </select>
+    </div>
+    
+    <!-- Chicken Count -->
+    <div class="form-row">
+      <div class="form-group">
+        <label for="totalChickens">Total Number of Chickens <span class="required">*</span></label>
+        <input 
+          type="number" 
+          id="totalChickens" 
+          formControlName="totalChickens" 
+          placeholder="0"
+          min="0"
+          class="form-control">
+        <span class="error" *ngIf="form.get('totalChickens')?.invalid && form.get('totalChickens')?.touched">
+          Valid number required (minimum 0)
+        </span>
+      </div>
+      
+      <div class="form-group">
+        <label for="chickensLost">Chickens Lost</label>
+        <input 
+          type="number" 
+          id="chickensLost" 
+          formControlName="chickensLost" 
+          placeholder="0"
+          min="0"
+          class="form-control">
+      </div>
+    </div>
+    
+    <!-- Notes -->
+    <div class="form-group">
+      <label for="notes">Additional Notes</label>
+      <textarea 
+        id="notes" 
+        formControlName="notes" 
+        placeholder="Any additional observations about the damage..."
+        class="form-control"
+        rows="4"></textarea>
+    </div>
+    
+    <!-- Photos Section -->
+    <div class="form-section">
+      <h3>Photos</h3>
+      <p class="info">Maximum 5 photos allowed</p>
+      
+      <div class="photo-upload">
+        <input 
+          type="file" 
+          #fileInput
+          multiple 
+          accept="image/*"
+          (change)="onPhotoSelected($event)"
+          hidden>
+        <button 
+          type="button" 
+          (click)="fileInput.click()"
+          class="btn btn-secondary">
+          Select Photos from Device
+        </button>
+      </div>
+      
+      <div class="photos-preview" *ngIf="photos.length > 0">
+        <div class="photo-item" *ngFor="let photo of photos; let i = index">
+          <img [src]="photo" alt="Preview">
+          <button 
+            type="button" 
+            (click)="removePhoto(i)"
+            class="btn-remove">×</button>
+        </div>
+      </div>
+      <p class="info" *ngIf="photos.length > 0">{{ photos.length }} photo(s) selected</p>
+    </div>
+    
+    <!-- Submit Button -->
+    <div class="form-actions">
+      <button 
+        type="submit" 
+        [disabled]="form.invalid"
+        class="btn btn-primary">
+        {{ isEditMode ? '✏️ Update Assessment' : '💾 Save Assessment' }}
+      </button>
+      <button 
+        type="button"
+        (click)="cancel()"
+        class="btn btn-secondary">
+        ✕ Cancel
+      </button>
+      <p class="info">{{ isEditMode ? 'Update the farm assessment details' : 'This assessment will be saved and synced to the server' }}</p>
+    </div>
+  </form>
+</div>

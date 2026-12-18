@@ -1,0 +1,149 @@
+<div class="list-container">
+  <div class="header">
+    <h1>Farm Assessments</h1>
+    <button (click)="newAssessment()" class="btn btn-primary">+ New Assessment</button>
+  </div>
+  
+  <!-- Search & Filter Section -->
+  <div class="search-filter-section">
+    <div class="search-box">
+      <input 
+        type="text"
+        placeholder="Search by farm name or address..."
+        [(ngModel)]="searchTerm"
+        (input)="onSearchChange(searchTerm)"
+        class="search-input">
+      <span class="search-icon">🔍</span>
+    </div>
+    
+    <div class="filter-controls">
+      <div class="filter-group">
+        <label for="condition-filter">Condition:</label>
+        <select 
+          id="condition-filter"
+          [(ngModel)]="selectedCondition"
+          (change)="onConditionFilterChange(selectedCondition)"
+          class="filter-select">
+          <option value="all">All Conditions</option>
+          <option value="Good">Good</option>
+          <option value="Moderate">Moderate</option>
+          <option value="Bad">Bad</option>
+        </select>
+      </div>
+      
+      <div class="filter-group">
+        <label for="severity-filter">Severity:</label>
+        <select 
+          id="severity-filter"
+          [(ngModel)]="selectedSeverity"
+          (change)="onSeverityFilterChange(selectedSeverity)"
+          class="filter-select">
+          <option value="all">All Severities</option>
+          <option value="Low">Low</option>
+          <option value="Medium">Medium</option>
+          <option value="High">High</option>
+        </select>
+      </div>
+      
+      <button (click)="clearFilters()" class="btn btn-secondary btn-small">Clear Filters</button>
+    </div>
+    
+    <div class="filter-results">
+      Showing <strong>{{ getFilteredCount() }}</strong> of <strong>{{ assessments.length }}</strong> assessments
+    </div>
+  </div>
+  
+  <!-- Sync Status Section -->
+  <div class="sync-section" *ngIf="syncMessage || syncing">
+    <div class="sync-status" [class.syncing]="syncing">
+      <span class="spinner" *ngIf="syncing"></span>
+      {{ syncMessage }}
+    </div>
+    <button 
+      (click)="attemptSync()" 
+      [disabled]="syncing"
+      class="btn btn-secondary">
+      Sync Now
+    </button>
+  </div>
+  
+  <!-- Connectivity Status - HIDDEN -->
+  <!-- <div class="connectivity-status" [class.offline]="!isOnline">
+    <span *ngIf="!isOnline" class="warning">⚠ Offline Mode - Data will sync when internet is available</span>
+    <span *ngIf="isOnline" class="success">✓ Online - Assessments will sync automatically</span>
+  </div> -->
+  
+  <!-- Assessments List -->
+  <div class="assessments-list" *ngIf="filteredAssessments.length > 0">
+    <div class="assessment-card" *ngFor="let assessment of filteredAssessments">
+      <div class="card-header">
+        <h3>{{ assessment.farmName }}</h3>
+        <div class="badge-group">
+          <span class="condition-badge" [class]="getConditionColor(assessment.condition)">
+            {{ assessment.condition }}
+          </span>
+          <span class="severity-badge" 
+                [class]="calculateSeverity(assessment).badgeClass"
+                [style.background-color]="calculateSeverity(assessment).color"
+                [title]="calculateSeverity(assessment).severity + ' Damage Severity'">
+            {{ calculateSeverity(assessment).severity }}
+          </span>
+        </div>
+      </div>
+      
+      <div class="card-content">
+        <p class="address">📍 {{ assessment.address }}</p>
+        
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="label">Total Chickens:</span>
+            <span class="value">{{ assessment.totalChickens }}</span>
+          </div>
+          
+          <div class="info-item" *ngIf="assessment.chickensLost">
+            <span class="label">Lost:</span>
+            <span class="value">{{ assessment.chickensLost }}</span>
+          </div>
+          
+          <div class="info-item">
+            <span class="label">Date:</span>
+            <span class="value">{{ assessment.assessmentDate | date: 'short' }}</span>
+          </div>
+          
+          <div class="info-item">
+            <span class="label">Sync Status:</span>
+            <span class="value" [class.pending]="!assessment.isSynced">
+              {{ getSyncStatus(assessment) }}
+            </span>
+          </div>
+        </div>
+        
+        <p class="notes" *ngIf="assessment.notes">
+          <strong>Notes:</strong> {{ assessment.notes }}
+        </p>
+        
+        <div class="photos" *ngIf="assessment.photoUrls && assessment.photoUrls.length > 0">
+          <strong>Photos: {{ assessment.photoUrls.length }}</strong>
+          <div class="photo-thumbnails">
+            <img *ngFor="let photo of assessment.photoUrls" 
+                 [src]="photo" 
+                 alt="Assessment photo"
+                 class="photo-thumbnail">
+          </div>
+        </div>
+      </div>
+      
+      <div class="card-actions">
+        <button (click)="viewAssessment(assessment)" class="btn btn-secondary">View Details</button>
+        <button (click)="deleteAssessment(assessment.localId)" class="btn btn-danger">Delete</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Empty State -->
+  <div class="empty-state" *ngIf="filteredAssessments.length === 0">
+    <p *ngIf="assessments.length === 0">No assessments yet.</p>
+    <p *ngIf="assessments.length > 0 && filteredAssessments.length === 0">No assessments match your search criteria.</p>
+    <button (click)="newAssessment()" class="btn btn-primary">Create First Assessment</button>
+  </div>
+</div>

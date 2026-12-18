@@ -1,0 +1,176 @@
+<div class="dashboard-container">
+  <!-- Header -->
+  <div class="dashboard-header">
+    <h1>📊 Flood Damage Assessment Dashboard</h1>
+    <div class="header-actions">
+      <button (click)="createAssessment()" class="btn btn-primary">+ New Assessment</button>
+      <button (click)="viewAssessments()" class="btn btn-secondary">View All Assessments</button>
+    </div>
+  </div>
+  
+  <!-- Key Metrics Row -->
+  <div class="metrics-grid">
+    <!-- Total Assessments -->
+    <div class="metric-card">
+      <div class="metric-icon">🏠</div>
+      <div class="metric-content">
+        <h3>Total Farms Assessed</h3>
+        <p class="metric-value">{{ totalAssessments }}</p>
+        <p class="metric-label">farms</p>
+      </div>
+    </div>
+    
+    <!-- Total Chickens -->
+    <div class="metric-card">
+      <div class="metric-icon">🐔</div>
+      <div class="metric-content">
+        <h3>Total Chickens</h3>
+        <p class="metric-value">{{ totalChickens | number }}</p>
+        <p class="metric-label">chickens</p>
+      </div>
+    </div>
+    
+    <!-- Chickens Lost -->
+    <div class="metric-card danger">
+      <div class="metric-icon">📉</div>
+      <div class="metric-content">
+        <h3>Chickens Lost</h3>
+        <p class="metric-value">{{ totalChickensLost | number }}</p>
+        <p class="metric-label">total loss</p>
+      </div>
+    </div>
+    
+    <!-- Average Damage -->
+    <div class="metric-card warning">
+      <div class="metric-icon">⚠️</div>
+      <div class="metric-content">
+        <h3>Average Damage</h3>
+        <p class="metric-value">{{ averageDamagePercentage | number: '1.1-1' }}%</p>
+        <p class="metric-label">{{ getDamageSeverity() }} severity</p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Charts Section -->
+  <div class="charts-section">
+    
+    <!-- Condition Distribution Chart -->
+    <div class="chart-card">
+      <h2>🎯 Farm Condition Distribution</h2>
+      <div class="chart-container">
+        <div class="condition-bars">
+          
+          <!-- Good Condition -->
+          <div class="condition-bar">
+            <div class="bar-label">
+              <span class="condition-name">Good</span>
+              <span class="condition-count">{{ goodCount }}</span>
+            </div>
+            <div class="bar-wrapper">
+              <div class="bar" 
+                   style="width: 100%; background-color: #27ae60; height: 30px;">
+                <span class="bar-percentage">{{ getConditionPercentage('good') | number: '1.0-0' }}%</span>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Moderate Condition -->
+          <div class="condition-bar">
+            <div class="bar-label">
+              <span class="condition-name">Moderate</span>
+              <span class="condition-count">{{ moderateCount }}</span>
+            </div>
+            <div class="bar-wrapper">
+              <div class="bar" 
+                   [style.width.%]="getConditionPercentage('moderate')"
+                   style="background-color: #f39c12; height: 30px;">
+                <span class="bar-percentage" *ngIf="getConditionPercentage('moderate') > 10">
+                  {{ getConditionPercentage('moderate') | number: '1.0-0' }}%
+                </span>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Bad Condition -->
+          <div class="condition-bar">
+            <div class="bar-label">
+              <span class="condition-name">Bad</span>
+              <span class="condition-count">{{ badCount }}</span>
+            </div>
+            <div class="bar-wrapper">
+              <div class="bar" 
+                   [style.width.%]="getConditionPercentage('bad')"
+                   style="background-color: #e74c3c; height: 30px;">
+                <span class="bar-percentage" *ngIf="getConditionPercentage('bad') > 10">
+                  {{ getConditionPercentage('bad') | number: '1.0-0' }}%
+                </span>
+              </div>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+      
+      <!-- Pie Chart Legend -->
+      <div class="legend">
+        <div class="legend-item">
+          <span class="legend-color" style="background-color: #27ae60;"></span>
+          <span class="legend-text">Good ({{ goodCount }})</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-color" style="background-color: #f39c12;"></span>
+          <span class="legend-text">Moderate ({{ moderateCount }})</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-color" style="background-color: #e74c3c;"></span>
+          <span class="legend-text">Bad ({{ badCount }})</span>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Damage Summary -->
+    <div class="chart-card">
+      <h2>💔 Damage Summary</h2>
+      <div class="summary-content">
+        <div class="summary-item">
+          <label>Total Chickens</label>
+          <p class="summary-value">{{ totalChickens | number }}</p>
+        </div>
+        
+        <div class="summary-item">
+          <label>Chickens Lost</label>
+          <p class="summary-value danger">{{ totalChickensLost | number }}</p>
+        </div>
+        
+        <div class="summary-item">
+          <label>Damage Percentage</label>
+          <p class="summary-value" [style.color]="getDamageSeverityColor()">
+            {{ averageDamagePercentage | number: '1.1-1' }}%
+          </p>
+        </div>
+        
+        <div class="summary-item">
+          <label>Severity Level</label>
+          <p class="summary-value" [style.color]="getDamageSeverityColor()">
+            {{ getDamageSeverity() }}
+          </p>
+        </div>
+        
+        <div class="survival-rate">
+          <label>Chicken Survival Rate</label>
+          <p class="summary-value success">
+            {{ ((totalChickens - totalChickensLost) / totalChickens * 100) | number: '1.1-1' }}%
+          </p>
+        </div>
+      </div>
+    </div>
+    
+  </div>
+  
+  <!-- Empty State -->
+  <div class="empty-state" *ngIf="totalAssessments === 0">
+    <h2>No Data Available</h2>
+    <p>Start creating farm assessments to see statistics</p>
+    <button (click)="createAssessment()" class="btn btn-primary btn-large">Create First Assessment</button>
+  </div>
+</div>
